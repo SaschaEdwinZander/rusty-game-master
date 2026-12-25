@@ -16,15 +16,41 @@ Usage: $(basename "$0") [OPTIONS]
 Installs rusty-game-master skills as symlinks into an agent skills directory.
 
 Options:
-  --target <DIR>  Destination skills directory (default: ~/.gemini/config/skills)
+  --agent <NAME>  Preset target directory: antigravity (default), claude, opencode, agents
+  --target <DIR>  Explicit destination skills directory (overrides --agent)
   --uninstall     Remove symlinks pointing into this repository
   --dry-run       Print actions without modifying the filesystem
   -h, --help      Show this help message
 EOF
 }
 
+resolve_agent_dir() {
+    case "$1" in
+        antigravity)
+            printf '%s\n' "$HOME/.gemini/config/skills"
+            ;;
+        claude)
+            printf '%s\n' "$HOME/.claude/skills"
+            ;;
+        opencode)
+            printf '%s\n' "$HOME/.config/opencode/skills"
+            ;;
+        agents)
+            printf '%s\n' "$HOME/.agents/skills"
+            ;;
+        *)
+            echo "Unknown agent preset: $1 (expected: antigravity, claude, opencode, agents)" >&2
+            exit 1
+            ;;
+    esac
+}
+
 while [[ $# -gt 0 ]]; do
     case "$1" in
+        --agent)
+            TARGET_DIR="$(resolve_agent_dir "$2")"
+            shift 2
+            ;;
         --target)
             TARGET_DIR="$2"
             shift 2

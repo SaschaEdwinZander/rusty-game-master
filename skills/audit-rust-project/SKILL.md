@@ -32,15 +32,17 @@ Check every category and classify findings as **HIGH**, **MEDIUM**, or **LOW** (
 3. **Single source of truth for verification:** mismatch between `scripts/verify.sh`, `.pre-commit-config.yaml`, `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE.md`, and CI (e.g., `shellcheck` or architecture check missing in one surface).
 4. **Architecture & modularity:** missing `check-architecture.sh` in multi-crate workspaces, oversized files (> 450 production lines) without ratchet ceilings, stale ratchet ceilings higher than current file sizes, duplicated major dependency versions, missing `--no-default-features` check for optional adapters.
 5. **Solo-OSS operations & expectation management:** missing `build.rs` tag version injection or stale fallback version, manual changelog drift, missing maintenance/best-effort note in `README.md` or `feature_request.yml`, blank issues enabled, missing private security advisory link, heavy packaging matrix with upstream-bitrot risk.
-6. **Agent steering & docs drift:** bloated `AGENTS.md` (> 40 lines), prose rules in `CODING_STANDARDS.md` that are already checked mechanically, stale docs/ADRs contradicting recent commits.
+6. **Agent steering, simplification & docs drift:** bloated `AGENTS.md` (> 40 lines), prose rules in `CODING_STANDARDS.md` that are already checked mechanically, stale docs/ADRs contradicting recent commits, speculative single-impl traits/wrappers or unused config flags, missing regression tests for recent bug fixes.
 
 ### 3. Present Report
 
 Return a concise, severity-ranked report:
 
 - Overall solo-OSS readiness summary (2–3 sentences, highlighting what already works well).
-- Findings ordered **HIGH -> MEDIUM -> LOW**, each with:
-  - Concrete evidence (clickable file links)
-  - Maintenance impact
-  - Minimal recommended fix (prefer deterministic checks over prose rules)
-- Offer to run `/harden-rust-project` or apply selected quick wins.
+- Findings ordered **HIGH -> MEDIUM -> LOW**, each using this uniform schema:
+  - **Severity:** `HIGH` | `MEDIUM` | `LOW`
+  - **Area:** category name
+  - **Evidence:** clickable file/line link(s)
+  - **Impact:** maintenance or token/CI cost
+  - **Action:** `fix` | `ratchet` | `accept-risk` | `needs-decision` — plus the minimal recommended change (prefer deterministic checks over prose rules)
+- Offer to run `/harden-rust-project` or apply selected `fix` items.

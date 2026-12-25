@@ -10,13 +10,18 @@ Review checklist for pull requests and diff reviews in `{{PROJECT_NAME}}`. Mecha
 - Keep test modules focused and split very large test suites into submodule files when readability drops.
 - Target function length `<= 80` lines and cognitive complexity `<= 25` (`clippy.toml` holds these advisory thresholds; check on demand with `cargo clippy --lib --bins --locked -- -W clippy::too_many_lines -W clippy::cognitive_complexity`).
 
-## 2. Error Handling & Testing
+## 2. Error Handling & Encoded Verification
 
 - Avoid panicking helpers (`unwrap()`, `expect()`) in production paths unless the invariant is documented and structurally guaranteed.
-- Cover behavioral changes with focused unit tests (and integration tests where external protocols or persistence are involved).
+- Encode verification in committed tests: every bug fix includes a regression test and every protocol/CLI contract assumption has an automated test executed by `./scripts/verify.sh`.
 - Keep public errors actionable without leaking secrets, tokens, or raw sensitive payloads.
 
 ## 3. Feature Flags & Changes Across Surfaces
 
 - Keep optional features compiling cleanly with both default features and `--no-default-features --locked`.
 - When adding a user-facing command, adapter, or configuration option, update `README.md` (and any enabled packaging/container surfaces) in the same PR.
+
+## 4. Simplification & YAGNI
+
+- Avoid speculative abstractions: no single-implementation traits outside hexagonal ports, no pass-through wrappers, and no unused config flags or dead branches.
+- Before requesting review, inspect the diff for anything that can be deleted or simplified without changing behavior.

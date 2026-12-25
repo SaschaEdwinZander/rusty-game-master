@@ -11,6 +11,7 @@
    - [02 — Guardrails & CI](playbook/02-guardrails-and-ci.md)
    - [03 — Solo-OSS Operations](playbook/03-solo-oss-operations.md)
    - [04 — Agent Workflow](playbook/04-agent-workflow.md)
+   - [Maintenance Recipes](playbook/recipes/README.md) (repeatable checklists without extra skills)
 2. **[Templates](templates/)** — Plain-text files with `{{PLACEHOLDER}}` markers (no external scaffold engine required):
    - `templates/core/` — Always-included Rust, CI, Dependabot, release, docs, and agent-steering baseline
    - `templates/modules/hexagonal-workspace/` — **Opt-Out** default (`*-api` / `*-impl` / adapters + `check-architecture.sh`)
@@ -30,7 +31,7 @@
 ./scripts/install-skills.sh
 ```
 
-By default, symlinks are created in `~/.gemini/config/skills/`. Pass `--target ~/.agents/skills` (or any compatible skill directory) for other agents. Use `--dry-run` to preview or `--uninstall` to remove.
+By default, symlinks are created in `~/.gemini/config/skills/` (`antigravity`). Pass `--agent claude`, `--agent opencode`, `--agent agents`, or `--target <dir>` for other tools. Use `--dry-run` to preview or `--uninstall` to remove.
 
 ### Verify This Repository
 
@@ -48,6 +49,10 @@ Runs `bash -n` on all shell scripts, `shellcheck` (required in CI; optional loca
 
 - [GLOSSARY.md](GLOSSARY.md) — Canonical vocabulary for this repository
 - [docs/adr/](docs/adr/) — Key design trade-offs
+
+## Inspirations
+
+Several concepts — the simplification posture, quiet pass/fail verification output, multi-agent install presets, structured audit findings, encoded verification, and lightweight maintenance recipes — are conceptually inspired by [`cuioss/plan-marshall`](https://github.com/cuioss/plan-marshall). `rusty-game-master` is implemented independently under the MIT license with zero copied code or text, intentionally keeping a dependency-free, plain-text footprint for solo-OSS Rust maintenance.
 
 ## License
 

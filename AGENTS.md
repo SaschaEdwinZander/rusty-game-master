@@ -6,7 +6,7 @@
 - **Design decisions & trade-offs** → read [docs/adr/](./docs/adr/) before changing template strategy, module defaults, or skill invocation mode.
 - **Engineering standards encoded by this kit** → read [playbook/](./playbook/) when editing templates or skills.
 - **Repository layout:**
-  - `playbook/`: reference rules for human and agent
+  - `playbook/`: reference rules and `recipes/` checklists for human and agent
   - `templates/core/`: always-included starter templates (`{{PLACEHOLDER}}` syntax)
   - `templates/modules/`: opt-out (`hexagonal-workspace`) and opt-in modules
   - `skills/`: user-invoked `SKILL.md` workflows (`disable-model-invocation: true`)

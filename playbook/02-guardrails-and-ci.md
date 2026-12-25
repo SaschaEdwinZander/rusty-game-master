@@ -14,6 +14,16 @@ Local checks, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and the rel
 6. `cargo test --locked`
 7. `shellcheck` on all `*.sh` scripts (mandatory when `CI` is set; printed as a warning if missing locally)
 
+For agent runs in large workspaces, invoke `./scripts/verify.sh --quiet` (`-q`). It prints one `PASS: <step>` line per passing check and dumps the full captured log only for a failing step — preserving context tokens without losing diagnostics.
+
+## Encoded Verification
+
+Verification belongs in committed, deterministic checks rather than one-off manual runs:
+
+- Every bug fix should ship with a regression test executed by `./scripts/verify.sh`.
+- Every protocol, serialization, or CLI-contract assumption should be pinned by an automated unit or integration test.
+- Keep interactive/manual checks as final sanity checks only; never rely on them as the sole guard against regressions after months away from the repo.
+
 ## Pre-Commit Hooks
 
 Mirror the fast local guardrails in `.pre-commit-config.yaml` (formatting, Clippy, ShellCheck, YAML/TOML syntax, `check-module-size.sh`, and `check-architecture.sh` when present). Keep hooks opt-in via `pre-commit install`.

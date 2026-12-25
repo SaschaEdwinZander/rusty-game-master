@@ -31,3 +31,11 @@ Decline `hexagonal-workspace` only for small, single-purpose CLI utilities or li
 - Explicitly set **Rust Edition 2024** and **MSRV** (`rust-version`) in `[workspace.package]` (or `[package]`).
 - Align major versions of shared direct production dependencies across workspace crates (`scripts/check-architecture.sh` checks this automatically).
 - Keep optional driving adapters compilable both with default features and with `--no-default-features --locked`.
+
+## Simplification Posture (Minimum-Viable Code)
+
+AI coding assistants tend to over-build abstractions. Push back actively so solo-OSS code stays small and readable:
+
+- Keep traits strictly at genuine seams (hexagonal ports or multiple real implementations). Avoid speculative single-implementation traits, pass-through wrappers, and unused configuration flags.
+- Prefer direct functions and simple structs over generic builders or layered indirection until a second concrete caller justifies the abstraction.
+- Before finishing any change, run a quick **simplify pass**: delete dead helpers, collapse single-use indirection, and confirm every new line serves the requested task.
