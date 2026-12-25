@@ -14,7 +14,7 @@
 
 ## Conventions
 
-- Keep this repository portable and English-only: never commit personal usernames, absolute home paths, or fabricated commit SHAs.
+- Keep this repository portable and English-only: never commit absolute home paths or fabricated commit SHAs.
 - Keep `AGENTS.md` and `templates/core/AGENTS.md` compact (≤ 40 lines); put judgement rules in `CODING_STANDARDS.md` and deterministic checks in scripts.
 - Skills resolve the kit root relative to their own `SKILL.md` directory (`../../playbook/`, `../../templates/`) so symlinks work from any repo.
 - Use Conventional Commits and prefer rebase fast-forward merges on `main`.

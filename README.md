@@ -1,5 +1,7 @@
 # rusty-game-master
 
+[![Release](https://img.shields.io/github/v/release/SaschaEdwinZander/rusty-game-master)](https://github.com/SaschaEdwinZander/rusty-game-master/releases)
+
 > **Opinionated Solo-OSS Rust Playbook, Guardrails & Agent Skills — not a game engine.**
 
 `rusty-game-master` is a portable kit for setting up, hardening, and auditing solo-maintained Rust open-source projects with deterministic guardrails and low maintenance overhead.

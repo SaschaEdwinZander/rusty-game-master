@@ -24,11 +24,6 @@ ACTION_USES_RE = re.compile(r"^\s*(?:-\s*)?uses:\s*([^\s#]+)")
 FULL_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 FENCE_RE = re.compile(r"```.*?```", re.DOTALL)
 
-# Split literals so this script does not contain the forbidden tokens itself.
-FORBIDDEN_PERSONAL_RE = re.compile(
-    "|".join(["sas" + "cha", "edwin" + "zander"]),
-    re.IGNORECASE,
-)
 ABSOLUTE_HOME_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+")
 AGENTS_MAX_LINES = 40
 
@@ -201,9 +196,6 @@ def check_personal_leaks(errors: list[str]) -> None:
             content = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        match = FORBIDDEN_PERSONAL_RE.search(content)
-        if match:
-            errors.append(f"{rel}: contains personal identifier {match.group(0)!r}.")
         home_match = ABSOLUTE_HOME_RE.search(content)
         if home_match:
             errors.append(f"{rel}: contains absolute home path {home_match.group(0)!r}.")
