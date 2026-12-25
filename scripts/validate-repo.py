@@ -79,6 +79,9 @@ def iter_markdown_docs() -> list[pathlib.Path]:
         path = REPO_ROOT / subdir
         if path.is_dir():
             docs.extend(sorted(path.rglob("*.md")))
+    modules_dir = REPO_ROOT / "templates" / "modules"
+    if modules_dir.is_dir():
+        docs.extend(sorted(modules_dir.glob("*/README.md")))
     return docs
 
 

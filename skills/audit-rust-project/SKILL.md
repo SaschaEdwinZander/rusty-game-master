@@ -18,7 +18,7 @@ Read in parallel:
 - `$KIT_ROOT/playbook/02-guardrails-and-ci.md`
 - `$KIT_ROOT/playbook/03-solo-oss-operations.md`
 - `$KIT_ROOT/playbook/04-agent-workflow.md`
-- Target repo: `Cargo.toml`, `crates/*/Cargo.toml`, `scripts/*`, `.pre-commit-config.yaml`, `deny.toml`, `cliff.toml`, `clippy.toml`, `.github/workflows/*`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`, `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `README.md`, `docs/adr/`, and recent `git log -n 20 --oneline`.
+- Target repo: `Cargo.toml`, `crates/*/Cargo.toml`, `scripts/*`, `.pre-commit-config.yaml`, `deny.toml`, `cliff.toml`, `clippy.toml`, `.github/workflows/*`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` (or `.gitlab-ci.yml`, `renovate.json`, `.gitlab/merge_request_templates/*` for GitLab repos), `AGENTS.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `README.md`, `docs/adr/`, and recent `git log -n 20 --oneline`.
 - Measure production line counts per `.rs` file (lines before the first top-level `#[cfg(test)]`) and compare against any existing `scripts/check-module-size.sh` ceilings.
 
 Completion criterion: every playbook area has concrete evidence from the repo (file path and line numbers where applicable).
@@ -27,7 +27,7 @@ Completion criterion: every playbook area has concrete evidence from the repo (f
 
 Check every category and classify findings as **HIGH**, **MEDIUM**, or **LOW** (skip categories that genuinely pass with no drift):
 
-1. **Dependabot & PR noise:** missing `groups:`, aggressive schedules, high open-PR limits, ungrouped multi-directory Dockerfiles.
+1. **Dependabot / Renovate & PR/MR noise:** missing `groups:`, aggressive schedules, high open-PR limits, ungrouped multi-directory Dockerfiles.
 2. **CI economy & supply-chain:** duplicate `cargo-audit`, redundant container rebuilds without layer cache, heavy scans running on `pull_request`, unpinned GitHub Action tags instead of commit SHAs, missing MSRV or `cargo-deny` check.
 3. **Single source of truth for verification:** mismatch between `scripts/verify.sh`, `.pre-commit-config.yaml`, `CONTRIBUTING.md`, `PULL_REQUEST_TEMPLATE.md`, and CI (e.g., `shellcheck` or architecture check missing in one surface).
 4. **Architecture & modularity:** missing `check-architecture.sh` in multi-crate workspaces, oversized files (> 450 production lines) without ratchet ceilings, stale ratchet ceilings higher than current file sizes, duplicated major dependency versions, missing `--no-default-features` check for optional adapters.
