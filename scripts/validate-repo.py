@@ -1,13 +1,19 @@
 #!/usr/bin/env python3
-"""Self-verification checks for rusty-game-master (Python 3 stdlib only)."""
+"""Self-verification checks for rusty-game-master (Python 3 stdlib; optional PyYAML for YAML checks)."""
 
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import sys
 import tomllib
+
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 REPO_ROOT = pathlib.Path(__file__).resolve().parent.parent
 
@@ -23,6 +29,8 @@ FORBIDDEN_PERSONAL_RE = re.compile(
     "|".join(["sas" + "cha", "edwin" + "zander"]),
     re.IGNORECASE,
 )
+ABSOLUTE_HOME_RE = re.compile(r"/(?:home|Users)/[A-Za-z0-9._-]+")
+AGENTS_MAX_LINES = 40
 
 
 def parse_frontmatter(text: str) -> dict[str, str] | None:
@@ -135,6 +143,52 @@ def check_pinned_actions(errors: list[str]) -> None:
             errors.append(f"{rel}:{lineno}: GitHub Action must be pinned to a full SHA or placeholder: {spec}")
 
 
+def check_yaml_files(errors: list[str]) -> None:
+    if yaml is None:
+        if os.environ.get("CI"):
+            errors.append("PyYAML is required in CI for YAML validation.")
+        else:
+            print("WARNING: PyYAML not installed; skipping YAML syntax checks locally.", file=sys.stderr)
+        return
+
+    yaml_paths = sorted(
+        {
+            *REPO_ROOT.rglob("*.yml"),
+            *REPO_ROOT.rglob("*.yaml"),
+        }
+    )
+    for yaml_path in yaml_paths:
+        if ".git" in yaml_path.parts:
+            continue
+        rel = yaml_path.relative_to(REPO_ROOT)
+        raw = yaml_path.read_text(encoding="utf-8")
+        sanitized = PLACEHOLDER_RE.sub("placeholder", raw)
+        try:
+            yaml.safe_load(sanitized)
+        except yaml.YAMLError as exc:
+            errors.append(f"{rel}: invalid YAML ({exc})")
+
+
+def check_agents_line_limits(errors: list[str]) -> None:
+    for rel_str in ("AGENTS.md", "templates/core/AGENTS.md"):
+        path = REPO_ROOT / rel_str
+        if not path.is_file():
+            errors.append(f"{rel_str}: missing required file.")
+            continue
+        line_count = len(path.read_text(encoding="utf-8").splitlines())
+        if line_count > AGENTS_MAX_LINES:
+            errors.append(f"{rel_str}: {line_count} lines exceeds limit of {AGENTS_MAX_LINES}.")
+
+
+def check_script_permissions(errors: list[str]) -> None:
+    for sh_path in sorted(REPO_ROOT.rglob("*.sh")):
+        if ".git" in sh_path.parts or not sh_path.is_file():
+            continue
+        rel = sh_path.relative_to(REPO_ROOT)
+        if not bool(sh_path.stat().st_mode & 0o111):
+            errors.append(f"{rel}: shell script must be executable.")
+
+
 def check_personal_leaks(errors: list[str]) -> None:
     for path in sorted(REPO_ROOT.rglob("*")):
         if not path.is_file() or ".git" in path.parts or "__pycache__" in path.parts:
@@ -147,6 +201,9 @@ def check_personal_leaks(errors: list[str]) -> None:
         match = FORBIDDEN_PERSONAL_RE.search(content)
         if match:
             errors.append(f"{rel}: contains personal identifier {match.group(0)!r}.")
+        home_match = ABSOLUTE_HOME_RE.search(content)
+        if home_match:
+            errors.append(f"{rel}: contains absolute home path {home_match.group(0)!r}.")
 
 
 def main() -> int:
@@ -155,7 +212,10 @@ def main() -> int:
     check_markdown_links(errors)
     check_toml_files(errors)
     check_json_files(errors)
+    check_yaml_files(errors)
     check_pinned_actions(errors)
+    check_agents_line_limits(errors)
+    check_script_permissions(errors)
     check_personal_leaks(errors)
 
     if errors:

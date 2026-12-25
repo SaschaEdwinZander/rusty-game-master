@@ -16,5 +16,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
+      - name: Ensure PyYAML is available
+        run: python3 -c "import yaml" >/dev/null 2>&1 || (sudo apt-get update && sudo apt-get install -y --no-install-recommends python3-yaml)
+
       - name: Run repository verification
         run: ./scripts/verify.sh
