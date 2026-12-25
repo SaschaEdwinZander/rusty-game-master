@@ -18,7 +18,7 @@ Read the repository before proposing changes:
 
 - `Cargo.toml` and `crates/*/Cargo.toml` (single-crate vs workspace, edition, `rust-version`, license, optional features)
 - Existing scripts (`scripts/`), `.pre-commit-config.yaml`, `deny.toml`, `cliff.toml`, `clippy.toml`
-- `.github/workflows/*`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md`
+- `.github/workflows/*`, `.github/dependabot.yml`, `.github/ISSUE_TEMPLATE/*`, `.github/PULL_REQUEST_TEMPLATE.md` (or `.gitlab-ci.yml`, `renovate.json`, `.gitlab/merge_request_templates/*` for GitLab repos)
 - `AGENTS.md`, `CLAUDE.md`, `CODING_STANDARDS.md`, `CONTRIBUTING.md`, `SECURITY.md`, `docs/adr/`
 - Current production line counts of every `.rs` file before the first top-level `#[cfg(test)]`
 
@@ -31,7 +31,7 @@ Present a concise diff plan showing:
 - Which Core files from `$KIT_ROOT/templates/core/` will be **added** vs **merged in place** vs **skipped** (never blindly overwrite existing tailored content).
 - The exact `LEGACY_LIMITS` entries to seed in `scripts/check-module-size.sh` (current production line count for every existing file > 450 lines).
 - Whether to install `scripts/check-architecture.sh` (recommended for every multi-crate workspace; read `$KIT_ROOT/playbook/01-architecture-and-modularity.md`).
-- Which CI/Dependabot cleanups apply (read `$KIT_ROOT/playbook/02-guardrails-and-ci.md`): SHA pinning, deduplicating `cargo-audit`, moving heavy Trivy builds off `pull_request`, grouping Dependabot updates.
+- Which CI/dependency cleanups apply (read `$KIT_ROOT/playbook/02-guardrails-and-ci.md`): SHA pinning, deduplicating `cargo-audit`, moving heavy Trivy builds off `pull_request`, grouping Dependabot updates — or applying `$KIT_ROOT/templates/modules/gitlab-ci/` (`.gitlab-ci.yml` + grouped `renovate.json`) for GitLab repos.
 - Any Opt-In Module add-on worth appending (`daemon-adapters/CODING_STANDARDS_ADDON.md`, `linux-packaging`, `container-security`).
 
 Wait for the user's confirmation before editing.

@@ -38,10 +38,12 @@ Solo-OSS CI must stay fast, trustworthy, and low-noise:
 - **Verify MSRV** automatically by reading `rust-version` from `Cargo.toml` and running `cargo check --workspace --all-targets --locked`.
 - **Enforce supply-chain & license policy** with `cargo-deny` (`licenses`, `bans`, `sources`), denying wildcards and unknown registries/git sources.
 
-## Dependabot Grouping
+## Dependabot / Renovate Grouping
 
-Group updates per ecosystem and use a monthly (or bi-weekly) schedule with tight PR limits to eliminate PR storms during maintenance mode:
+Group updates per ecosystem and use a monthly (or bi-weekly) schedule with tight PR/MR limits to eliminate update storms during maintenance mode:
 
 - `cargo` — group minor/patch updates together (major updates stay individually reviewable if desired)
-- `github-actions` — single group for all actions
-- `docker` — single group per Dockerfile directory
+- `github-actions` / `gitlabci` — single group for CI actions/images
+- `docker` / `dockerfile` — single group per Dockerfile directory
+
+For GitLab-hosted repositories, use `templates/modules/gitlab-ci/` (`.gitlab-ci.yml` + grouped `renovate.json`). It preserves the same single-source `./scripts/verify.sh` entrypoint, MSRV check, single `cargo-audit`, and tag-driven `git-cliff` release flow.

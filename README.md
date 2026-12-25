@@ -18,6 +18,7 @@
    - `templates/modules/linux-packaging/` — Opt-In (`nfpm` `.deb`/`.rpm`/Arch + systemd/AppImage notes)
    - `templates/modules/container-security/` — Opt-In (minimal `Dockerfile` + `security.yml` off the PR path)
    - `templates/modules/daemon-adapters/` — Opt-In (lock, credential lifecycle, staging quota, feature-gated adapter rules)
+   - `templates/modules/gitlab-ci/` — Opt-In (`.gitlab-ci.yml`, grouped `renovate.json`, and GitLab MR template)
 3. **[Skills](skills/)** — Three user-invoked skills in open `SKILL.md` format:
    - `/start-rust-project` — Interactive bootstrap (Core + Hexagonal opt-out + optional modules + `./scripts/verify.sh`)
    - `/harden-rust-project` — Retrofit guardrails, ratchets, CI, Dependabot grouping, and slim agent docs onto an existing repo

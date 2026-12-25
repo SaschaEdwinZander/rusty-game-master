@@ -19,8 +19,9 @@ Ask the user once for only the facts you cannot infer from the target directory:
 1. **Project name & directory** (kebab-case crate name, short description, GitHub repo URL if known).
 2. **License preset:** `MIT OR Apache-2.0` (default for libraries/CLIs) or `AGPL-3.0-or-later` (default for self-hosted services/apps).
 3. **MSRV** (default: currently installed stable Rust `major.minor`, or `1.94`).
-4. **Opt-Out Module — `hexagonal-workspace`** (default: **enabled**): confirm keeping the multi-crate hexagonal layout (`<prefix>-api`, `<prefix>-impl`, adapters, composition root), or explicitly opt out for a small single-crate CLI/library.
-5. **Opt-In Modules** (default: **none**): ask whether to add any of `linux-packaging`, `container-security`, or `daemon-adapters`.
+4. **Git host / CI:** `GitHub` (default — `.github/` workflows + Dependabot), `GitLab` (via `templates/modules/gitlab-ci/` — `.gitlab-ci.yml` + Renovate + MR template), or `none` (local guardrails only).
+5. **Opt-Out Module — `hexagonal-workspace`** (default: **enabled**): confirm keeping the multi-crate hexagonal layout (`<prefix>-api`, `<prefix>-impl`, adapters, composition root), or explicitly opt out for a small single-crate CLI/library.
+6. **Opt-In Modules** (default: **none**): ask whether to add any of `linux-packaging`, `container-security`, or `daemon-adapters`.
 
 Do not skip Step 1 silently; wait for confirmation before writing files.
 
@@ -31,6 +32,7 @@ Read the relevant reference docs from `$KIT_ROOT/playbook/` (`01-architecture-an
 1. Initialize `git init -b main` if the target directory is not already a git repository.
 2. Copy `$KIT_ROOT/templates/core/` into the target directory:
    - Choose `deny-permissive.toml` for `MIT OR Apache-2.0` or `deny-agpl.toml` for `AGPL-3.0-or-later`, writing it as `deny.toml` (never copy both).
+   - If **Git host / CI** is `GitLab`, skip `.github/` and copy `$KIT_ROOT/templates/modules/gitlab-ci/` instead (following its `README.md` checklist for `AGENTS.md` and `SECURITY.md`). If `none`, skip `.github/`.
    - Substitute every `{{...}}` placeholder (`{{PROJECT_NAME}}`, `{{DESCRIPTION}}`, `{{REPO_URL}}`, `{{MAINTAINER}}`, `{{LICENSE}}`, `{{APP_ENV_PREFIX}}`, `{{MSRV}}`).
    - Mark `scripts/*.sh` executable (`chmod +x`).
 3. Create `Cargo.toml` (Edition `2024`, explicit `rust-version`, matching license), `LICENSE`, `.gitignore`, `README.md` (with scope, non-goals, and best-effort maintenance status), and minimal compilable Rust source:

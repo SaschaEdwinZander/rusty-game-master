@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import json
 import pathlib
 import re
 import sys
@@ -103,6 +104,19 @@ def check_toml_files(errors: list[str]) -> None:
             errors.append(f"{rel}: invalid TOML ({exc})")
 
 
+def check_json_files(errors: list[str]) -> None:
+    for json_path in sorted(REPO_ROOT.rglob("*.json")):
+        if ".git" in json_path.parts:
+            continue
+        rel = json_path.relative_to(REPO_ROOT)
+        raw = json_path.read_text(encoding="utf-8")
+        sanitized = PLACEHOLDER_RE.sub("placeholder", raw)
+        try:
+            json.loads(sanitized)
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel}: invalid JSON ({exc})")
+
+
 def check_pinned_actions(errors: list[str]) -> None:
     for yml_path in sorted(REPO_ROOT.rglob("*.yml")):
         if ".git" in yml_path.parts or "workflows" not in yml_path.parts:
@@ -140,6 +154,7 @@ def main() -> int:
     check_skills(errors)
     check_markdown_links(errors)
     check_toml_files(errors)
+    check_json_files(errors)
     check_pinned_actions(errors)
     check_personal_leaks(errors)
 
