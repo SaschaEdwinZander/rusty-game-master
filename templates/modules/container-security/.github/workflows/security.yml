@@ -1,0 +1,70 @@
+name: Security Scan
+
+# Intentionally excluded from pull_request triggers:
+# cargo-audit already runs on every PR in ci.yml; heavy Trivy container builds
+# run on main pushes, weekly schedules, and manual dispatch.
+on:
+  schedule:
+    - cron: "0 3 * * 4"
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: security-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  trivy:
+    name: Trivy CVE Scan (Repo & Container)
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      security-events: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      # Replace {{TRIVY_ACTION_SHA}} and {{UPLOAD_SARIF_ACTION_SHA}} with
+      # verified full commit SHAs before committing (e.g. via git ls-remote).
+      - name: Scan repository filesystem (SARIF)
+        uses: aquasecurity/trivy-action@{{TRIVY_ACTION_SHA}}
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          format: sarif
+          output: trivy-fs.sarif
+          exit-code: "0"
+
+      - name: Build container image for scan
+        run: docker build -t {{PROJECT_NAME}}:trivy-scan .
+
+      - name: Scan container image (SARIF)
+        uses: aquasecurity/trivy-action@{{TRIVY_ACTION_SHA}}
+        with:
+          scan-type: image
+          image-ref: {{PROJECT_NAME}}:trivy-scan
+          scanners: vuln
+          severity: CRITICAL,HIGH
+          format: sarif
+          output: trivy-image.sarif
+          exit-code: "0"
+
+      - name: Upload repository SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@{{UPLOAD_SARIF_ACTION_SHA}}
+        continue-on-error: true
+        with:
+          sarif_file: trivy-fs.sarif
+          category: trivy-fs
+
+      - name: Upload container SARIF to GitHub Security
+        uses: github/codeql-action/upload-sarif@{{UPLOAD_SARIF_ACTION_SHA}}
+        continue-on-error: true
+        with:
+          sarif_file: trivy-image.sarif
+          category: trivy-image

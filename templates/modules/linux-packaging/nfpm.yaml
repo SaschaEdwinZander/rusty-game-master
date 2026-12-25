@@ -1,0 +1,44 @@
+name: "{{PROJECT_NAME}}"
+arch: "amd64"
+platform: "linux"
+version: "${PACKAGE_VERSION}"
+section: "utils"
+priority: "optional"
+maintainer: "{{MAINTAINER}}"
+description: "{{DESCRIPTION}}"
+homepage: "{{REPO_URL}}"
+license: "{{LICENSE}}"
+
+contents:
+  - src: "${BINARY_PATH}"
+    dst: "/usr/bin/{{PROJECT_NAME}}"
+    file_info:
+      mode: 0755
+
+  # Uncomment and adapt when shipping systemd services and env files:
+  # - src: "packaging/systemd/{{PROJECT_NAME}}.service"
+  #   dst: "/usr/lib/systemd/system/{{PROJECT_NAME}}.service"
+  #   file_info:
+  #     mode: 0644
+  #
+  # - src: "packaging/config/{{PROJECT_NAME}}.env"
+  #   dst: "/etc/{{PROJECT_NAME}}/{{PROJECT_NAME}}.env"
+  #   type: "config|noreplace"
+  #   file_info:
+  #     mode: 0640
+
+  - src: "README.md"
+    dst: "/usr/share/doc/{{PROJECT_NAME}}/README.md"
+    file_info:
+      mode: 0644
+
+  - src: "LICENSE"
+    dst: "/usr/share/licenses/{{PROJECT_NAME}}/LICENSE"
+    file_info:
+      mode: 0644
+
+# Optional lifecycle scripts (linted with shellcheck via ./scripts/verify.sh):
+# scripts:
+#   postinstall: "packaging/scripts/postinstall.sh"
+#   preremove: "packaging/scripts/preremove.sh"
+#   postremove: "packaging/scripts/postremove.sh"

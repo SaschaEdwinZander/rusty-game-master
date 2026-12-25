@@ -1,0 +1,39 @@
+name: Bug Report
+description: Report a bug or unexpected behavior in {{PROJECT_NAME}}
+labels: ["bug"]
+body:
+  - type: textarea
+    id: description
+    attributes:
+      label: Describe the bug
+      description: A clear and concise description of what went wrong.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce
+      description: Exact command, configuration, or minimal reproduction steps.
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Output of `{{PROJECT_NAME}} -V`
+      placeholder: "{{PROJECT_NAME}} 0.1.0"
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: OS, distribution, architecture, and runtime details.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant logs
+      description: Attach sanitized logs (e.g. `RUST_LOG=debug`). Never paste credentials, tokens, or secrets.
+      render: text
