@@ -19,3 +19,4 @@ if [[ ${#sh_files[@]} -gt 0 ]]; then
 fi
 
 python3 scripts/validate-repo.py
+python3 scripts/test-scripts.py
