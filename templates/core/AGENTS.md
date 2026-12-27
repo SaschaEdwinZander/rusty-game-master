@@ -21,5 +21,5 @@
 Run before finishing any change:
 
 ```bash
-./scripts/verify.sh
+python3 scripts/verify.py  # Windows: python scripts/verify.py
 ```

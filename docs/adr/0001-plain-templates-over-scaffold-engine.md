@@ -10,4 +10,4 @@ We store starter files as plain text with `{{PLACEHOLDER}}` markers and let the 
 ## Consequences
 
 - Every template stays human-readable and statically inspectable without rendering it first.
-- Skills carry the branching logic (opt-out/opt-in selection, filling dynamic crate lists, and verifying the resulting project with `./scripts/verify.sh`).
+- Skills carry the branching logic (opt-out/opt-in selection, filling dynamic crate lists, and verifying the resulting project with `scripts/verify.py`).

@@ -4,9 +4,9 @@ Provides GitLab CI/CD pipelines, grouped Renovate dependency updates, and a Merg
 
 ## Files
 
-- `.gitlab-ci.yml` — Runs `./scripts/verify.sh`, MSRV check, single `cargo-audit` + `cargo-deny` supply-chain checks, and tag-driven `git-cliff` releases.
+- `.gitlab-ci.yml` — Runs `python3 scripts/verify.py`, MSRV check, single `cargo-audit` + `cargo-deny` supply-chain checks, and tag-driven `git-cliff` releases.
 - `renovate.json` — Monthly, grouped dependency updates for `cargo`, `dockerfile`, and `gitlabci`.
-- `.gitlab/merge_request_templates/Default.md` — Minimal MR checklist pointing to `./scripts/verify.sh`.
+- `.gitlab/merge_request_templates/Default.md` — Minimal MR checklist pointing to `python3 scripts/verify.py`.
 
 ## Adaptation Checklist
 

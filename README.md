@@ -16,13 +16,14 @@
    - [Maintenance Recipes](playbook/recipes/README.md) (repeatable checklists without extra skills)
 2. **[Templates](templates/)** — Plain-text files with `{{PLACEHOLDER}}` markers (no external scaffold engine required):
    - `templates/core/` — Always-included Rust, CI, Dependabot, release, docs, and agent-steering baseline
-   - `templates/modules/hexagonal-workspace/` — **Opt-Out** default (`*-api` / `*-impl` / adapters + `check-architecture.sh`)
+   - `templates/modules/hexagonal-workspace/` — **Opt-Out** default (`*-api` / `*-impl` / adapters + `check-architecture.py`)
    - `templates/modules/linux-packaging/` — Opt-In (`nfpm` `.deb`/`.rpm`/Arch + systemd/AppImage notes)
    - `templates/modules/container-security/` — Opt-In (minimal `Dockerfile` + `security.yml` off the PR path)
    - `templates/modules/daemon-adapters/` — Opt-In (lock, credential lifecycle, staging quota, feature-gated adapter rules)
    - `templates/modules/gitlab-ci/` — Opt-In (`.gitlab-ci.yml`, grouped `renovate.json`, and GitLab MR template)
+   - `templates/modules/windows-ci/` — Opt-In (cross-platform GitHub Actions CI + Linux/Windows `.exe` release matrix)
 3. **[Skills](skills/)** — Three user-invoked skills in open `SKILL.md` format:
-   - `/start-rust-project` — Interactive bootstrap (Core + Hexagonal opt-out + optional modules + `./scripts/verify.sh`)
+   - `/start-rust-project` — Interactive bootstrap (Core + Hexagonal opt-out + optional modules + `scripts/verify.py`)
    - `/harden-rust-project` — Retrofit guardrails, ratchets, CI, Dependabot grouping, and slim agent docs onto an existing repo
    - `/audit-rust-project` — Read-only solo-OSS maintainability and guardrail-drift audit ranked by severity
 
@@ -31,18 +32,20 @@
 ### Install the Skills Locally
 
 ```bash
-./scripts/install-skills.sh
+./scripts/install-skills.sh        # Linux / macOS
+python scripts/install-skills.py   # Windows (falls back to NTFS junctions if symlinks require elevation)
 ```
 
-By default, symlinks are created in `~/.gemini/config/skills/` (`antigravity`). Pass `--agent claude`, `--agent opencode`, `--agent agents`, or `--target <dir>` for other tools. Use `--dry-run` to preview or `--uninstall` to remove.
+By default, links are created in `~/.gemini/config/skills/` (`antigravity`). Pass `--agent claude`, `--agent opencode`, `--agent agents`, or `--target <dir>` for other tools. Use `--dry-run` to preview or `--uninstall` to remove.
 
 ### Verify This Repository
 
 ```bash
-./scripts/verify.sh
+./scripts/verify.sh        # Linux / macOS
+python scripts/verify.py   # Windows
 ```
 
-Runs `bash -n` on all shell scripts, `shellcheck` (required in CI; optional locally if not installed), and `scripts/validate-repo.py` (validates skill frontmatter, relative Markdown links, template TOML syntax, and personal-path leaks).
+Runs `bash -n` on all shell scripts and `shellcheck` (on POSIX; required in CI, optional locally if not installed), `scripts/validate-repo.py` (validates skill frontmatter, relative Markdown links, Python/TOML/JSON/YAML syntax, and personal-path leaks), and `scripts/test-scripts.py`.
 
 ## Optional Workflow Interop
 

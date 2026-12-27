@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import json
 import os
 import pathlib
@@ -178,13 +179,37 @@ def check_agents_line_limits(errors: list[str]) -> None:
             errors.append(f"{rel_str}: {line_count} lines exceeds limit of {AGENTS_MAX_LINES}.")
 
 
+def check_python_files(errors: list[str]) -> None:
+    for py_path in sorted(REPO_ROOT.rglob("*.py")):
+        if ".git" in py_path.parts or "__pycache__" in py_path.parts or not py_path.is_file():
+            continue
+        rel = py_path.relative_to(REPO_ROOT)
+        try:
+            source = py_path.read_text(encoding="utf-8")
+            ast.parse(source, filename=str(rel))
+        except SyntaxError as exc:
+            errors.append(f"{rel}: invalid Python syntax ({exc})")
+
+
 def check_script_permissions(errors: list[str]) -> None:
+    if os.name == "nt":
+        return
+
     for sh_path in sorted(REPO_ROOT.rglob("*.sh")):
         if ".git" in sh_path.parts or not sh_path.is_file():
             continue
         rel = sh_path.relative_to(REPO_ROOT)
         if not bool(sh_path.stat().st_mode & 0o111):
             errors.append(f"{rel}: shell script must be executable.")
+
+    for py_path in sorted(REPO_ROOT.rglob("*.py")):
+        if ".git" in py_path.parts or "__pycache__" in py_path.parts or not py_path.is_file():
+            continue
+        first_line = py_path.read_text(encoding="utf-8").splitlines()[:1]
+        if first_line and first_line[0].startswith("#!"):
+            rel = py_path.relative_to(REPO_ROOT)
+            if not bool(py_path.stat().st_mode & 0o111):
+                errors.append(f"{rel}: Python script with shebang must be executable.")
 
 
 def check_personal_leaks(errors: list[str]) -> None:
@@ -210,6 +235,7 @@ def main() -> int:
     check_yaml_files(errors)
     check_pinned_actions(errors)
     check_agents_line_limits(errors)
+    check_python_files(errors)
     check_script_permissions(errors)
     check_personal_leaks(errors)
 

@@ -11,4 +11,4 @@ The three skills (`start-rust-project`, `harden-rust-project`, `audit-rust-proje
 ## Consequences
 
 - Users invoke skills explicitly (`/start-rust-project`, `/harden-rust-project`, `/audit-rust-project`).
-- Skills resolve `../../playbook/` and `../../templates/` relative to their own `SKILL.md` path, so symlink installation via `scripts/install-skills.sh` keeps one live source of truth.
+- Skills resolve `../../playbook/` and `../../templates/` relative to their own `SKILL.md` path, so link installation via `scripts/install-skills.py` (or `./scripts/install-skills.sh`) keeps one live source of truth.

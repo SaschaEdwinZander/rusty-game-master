@@ -9,5 +9,5 @@
 
 ## Consequences
 
-- Small scripts and single-purpose CLI utilities can still opt out cleanly and use **Core** alone (`src/` + `check-module-size.sh`).
-- Multi-crate projects immediately receive `scripts/check-architecture.sh` and `docs/adr/0001-hexagonal-architecture.md`.
+- Small scripts and single-purpose CLI utilities can still opt out cleanly and use **Core** alone (`src/` + `check-module-size.py`).
+- Multi-crate projects immediately receive `scripts/check-architecture.py` and `docs/adr/0001-hexagonal-architecture.md`.

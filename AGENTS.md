@@ -24,5 +24,5 @@
 Run before finishing any change:
 
 ```bash
-./scripts/verify.sh
+./scripts/verify.sh        # or: python3 scripts/verify.py (Windows: python scripts/verify.py)
 ```

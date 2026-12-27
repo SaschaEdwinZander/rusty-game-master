@@ -2,31 +2,31 @@
 
 Every rule that can be checked mechanically belongs in a deterministic script, not in prose. Reserve `CODING_STANDARDS.md` for genuine judgement calls.
 
-## Single Source of Truth: `./scripts/verify.sh`
+## Single Source of Truth: `scripts/verify.py`
 
-Local checks, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and the release workflow must all point to `./scripts/verify.sh`:
+Local checks, `CONTRIBUTING.md`, `.github/PULL_REQUEST_TEMPLATE.md`, and the release workflow must all point to `python3 scripts/verify.py` (`python scripts/verify.py` on Windows):
 
 1. `cargo fmt --all -- --check`
-2. `./scripts/check-module-size.sh`
-3. `./scripts/check-architecture.sh` (when `hexagonal-workspace` is enabled)
+2. `scripts/check-module-size.py`
+3. `scripts/check-architecture.py` (when `hexagonal-workspace` is enabled)
 4. `cargo clippy --all-targets --locked -- -D warnings`
 5. `cargo check --no-default-features --locked` (when optional features exist)
 6. `cargo test --locked`
-7. `shellcheck` on all `*.sh` scripts (mandatory when `CI` is set; printed as a warning if missing locally)
+7. `shellcheck` on all `*.sh` scripts (mandatory when `CI` is set on POSIX; printed as a warning if missing locally)
 
-For agent runs in large workspaces, invoke `./scripts/verify.sh --quiet` (`-q`). It prints one `PASS: <step>` line per passing check and dumps the full captured log only for a failing step — preserving context tokens without losing diagnostics.
+For agent runs in large workspaces, invoke `python3 scripts/verify.py --quiet` (`-q`). It prints one `PASS: <step>` line per passing check and dumps the full captured log only for a failing step — preserving context tokens without losing diagnostics.
 
 ## Encoded Verification
 
 Verification belongs in committed, deterministic checks rather than one-off manual runs:
 
-- Every bug fix should ship with a regression test executed by `./scripts/verify.sh`.
+- Every bug fix should ship with a regression test executed by `scripts/verify.py`.
 - Every protocol, serialization, or CLI-contract assumption should be pinned by an automated unit or integration test.
 - Keep interactive/manual checks as final sanity checks only; never rely on them as the sole guard against regressions after months away from the repo.
 
 ## Pre-Commit Hooks
 
-Mirror the fast local guardrails in `.pre-commit-config.yaml` (formatting, Clippy, ShellCheck, YAML/TOML syntax, `check-module-size.sh`, and `check-architecture.sh` when present). Keep hooks opt-in via `pre-commit install`.
+Mirror the fast local guardrails in `.pre-commit-config.yaml` (formatting, Clippy, ShellCheck, YAML/TOML syntax, `check-module-size.py`, and `check-architecture.py` when present). Keep hooks opt-in via `pre-commit install`.
 
 ## Lean, SHA-Pinned CI
 
@@ -46,4 +46,6 @@ Group updates per ecosystem and use a monthly (or bi-weekly) schedule with tight
 - `github-actions` / `gitlabci` — single group for CI actions/images
 - `docker` / `dockerfile` — single group per Dockerfile directory
 
-For GitLab-hosted repositories, use `templates/modules/gitlab-ci/` (`.gitlab-ci.yml` + grouped `renovate.json`). It preserves the same single-source `./scripts/verify.sh` entrypoint, MSRV check, single `cargo-audit`, and tag-driven `git-cliff` release flow.
+For GitLab-hosted repositories, use `templates/modules/gitlab-ci/` (`.gitlab-ci.yml` + grouped `renovate.json`). It preserves the same single-source `scripts/verify.py` entrypoint, MSRV check, single `cargo-audit`, and tag-driven `git-cliff` release flow.
+
+For cross-platform GitHub-hosted projects targeting Windows as well as Linux, opt into `templates/modules/windows-ci/`. It runs `scripts/verify.py` on both `ubuntu-latest` and `windows-latest`, builds and checksums Linux and Windows (`.exe`) release binaries, and keeps `msrv`, `audit`, and `deny` single-run on `ubuntu-latest`.

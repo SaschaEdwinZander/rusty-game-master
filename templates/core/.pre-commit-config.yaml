@@ -22,15 +22,15 @@ repos:
     hooks:
       - id: module-size
         name: check module size limits
-        entry: ./scripts/check-module-size.sh
-        language: system
+        entry: python scripts/check-module-size.py
+        language: python
         types: [rust]
         pass_filenames: false
 
       - id: architecture
         name: check architecture boundaries
-        entry: bash -c 'if [ -x ./scripts/check-architecture.sh ]; then ./scripts/check-architecture.sh; fi'
-        language: system
+        entry: python -c "import pathlib, subprocess, sys; p = pathlib.Path('scripts/check-architecture.py'); sys.exit(subprocess.call([sys.executable, str(p)]) if p.exists() else 0)"
+        language: python
         pass_filenames: false
 
       - id: cargo-fmt

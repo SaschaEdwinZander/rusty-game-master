@@ -11,7 +11,7 @@ Thank you for your interest in contributing! This project is maintained on a bes
 Before submitting changes, run the single verification entrypoint:
 
 ```bash
-./scripts/verify.sh
+python3 scripts/verify.py  # Windows: python scripts/verify.py
 ```
 
 Optionally, install the local pre-commit hooks (`.pre-commit-config.yaml`) to run formatting, Clippy, ShellCheck, guardrails, and YAML/TOML checks automatically before each commit:

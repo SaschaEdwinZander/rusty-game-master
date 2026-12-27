@@ -29,9 +29,9 @@ verify:
   image: rust:latest
   before_script:
     - rustup component add rustfmt clippy
-    - apt-get update && apt-get install -y --no-install-recommends shellcheck && rm -rf /var/lib/apt/lists/*
+    - apt-get update && apt-get install -y --no-install-recommends python3 shellcheck && rm -rf /var/lib/apt/lists/*
   script:
-    - ./scripts/verify.sh
+    - python3 scripts/verify.py
 
 msrv:
   stage: verify

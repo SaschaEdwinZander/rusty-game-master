@@ -28,7 +28,7 @@ jobs:
         uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
 
       - name: Run verification suite
-        run: ./scripts/verify.sh
+        run: python3 scripts/verify.py
 
   msrv:
     name: MSRV Check
@@ -40,17 +40,7 @@ jobs:
       - name: Read MSRV from Cargo.toml
         id: msrv
         run: |
-          msrv="$(awk '
-            /^\[workspace\.package\]/ { in_ws=1; next }
-            /^\[package\]/ { in_ws=1; next }
-            /^\[/ { in_ws=0 }
-            in_ws && /^[[:space:]]*rust-version[[:space:]]*=/ {
-              gsub(/.*=[[:space:]]*"/, "")
-              gsub(/".*/, "")
-              print
-              exit
-            }
-          ' Cargo.toml)"
+          msrv="$(python3 -c 'import pathlib, tomllib; data = tomllib.loads(pathlib.Path("Cargo.toml").read_text(encoding="utf-8")); print(data.get("workspace", {}).get("package", {}).get("rust-version") or data.get("package", {}).get("rust-version", ""))')"
           test -n "$msrv"
           echo "version=${msrv}" >> "$GITHUB_OUTPUT"
 
