@@ -4,6 +4,7 @@ Review checklist for pull requests and diff reviews in `{{PROJECT_NAME}}`. Mecha
 
 ## 1. Modularity & Anti-God-Class Rules
 
+- Keep each module, type, and function focused on a single responsibility (SRP), even well below the 450-line ceiling.
 - Never append new multi-step use cases to a file that is already near or above 450 production lines. Extract a focused submodule grouped by cohesive responsibility.
 - Do not raise ceilings in `scripts/check-module-size.sh` or add new legacy exceptions; lower ceilings when refactoring existing large files.
 - Prefer standard Rust module declarations (`mod foo;` in `lib.rs` / `mod.rs`) over `#[path = "..."]` indirection.
@@ -21,7 +22,8 @@ Review checklist for pull requests and diff reviews in `{{PROJECT_NAME}}`. Mecha
 - Keep optional features compiling cleanly with both default features and `--no-default-features --locked`.
 - When adding a user-facing command, adapter, or configuration option, update `README.md` (and any enabled packaging/container surfaces) in the same PR.
 
-## 4. Simplification & YAGNI
+## 4. Simplification, YAGNI & Comments
 
 - Avoid speculative abstractions: no single-implementation traits outside hexagonal ports, no pass-through wrappers, and no unused config flags or dead branches.
 - Before requesting review, inspect the diff for anything that can be deleted or simplified without changing behavior.
+- Reserve inline comments for non-obvious invariants, trade-offs, and why-context; express the what through clear names and small functions. Remove commented-out code instead of leaving it behind.
